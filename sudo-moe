@@ -1,0 +1,16 @@
+def moe_layer(token, experts, router, top_k):
+    # Ask the router which experts should handle this token
+    logits = router(token) 
+
+    # With N total experts, pick only top_k (top_k << N)
+    top_k_logits, top_k_indices = top_k(logits, top_k)
+
+    # Compute experts mixing weights
+    weights = softmax (top_k_logits)
+
+    # Mix only top_k experts together to provide the final output
+    output = 0
+    for i, expert_idx in enumerate(top_k_indices):
+        output += weights[i] * experts[expert_idx](token)
+
+    return output
